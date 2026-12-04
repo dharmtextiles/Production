@@ -1,0 +1,472 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Production Payment Calculator</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f5eff"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f6f9;--cd:#fff;--tx:#1b1f24;--mu:#667085;--bd:#d6dbe2;--ac:#1a6fd6;--hl:#e8f1fd;--hd:#eef1f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--cd:#1d2127;--tx:#e8eaed;--mu:#9aa3af;--bd:#343a43;--ac:#6aaaf7;--hl:#1f2d42;--hd:#262b33}}
+:root[data-theme="dark"]{--bg:#14171c;--cd:#1d2127;--tx:#e8eaed;--mu:#9aa3af;--bd:#343a43;--ac:#6aaaf7;--hl:#1f2d42;--hd:#262b33}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.w{max-width:1280px;margin:0 auto;padding:6px 12px 12px}h1{font-size:20px;margin:2px 0 2px}h2{font-size:17px;margin:14px 0 8px}
+.mu{color:var(--mu);font-size:13px}nav{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px}
+button,input{font:inherit;color:inherit}
+.b{background:var(--ac);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer}
+.l{background:none;border:0;color:var(--ac);cursor:pointer;padding:2px 4px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.c{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:16px;text-align:left;cursor:pointer}
+.c:hover{border-color:var(--ac)}.c b{display:block;font-size:18px}
+.f{display:flex;gap:8px;flex-wrap:wrap}
+.in,.pn{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;background:var(--cd)}.pn{font-size:16px;font-weight:600}
+.tb{display:flex;gap:6px;overflow-x:auto;margin:6px 0 8px}
+.tb button{white-space:nowrap;border:1px solid var(--bd);background:var(--cd);border-radius:8px;padding:6px 12px;cursor:pointer}
+.tb .on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,560px),1fr));gap:16px}
+.bk{background:var(--cd);border:1px solid var(--bd);border-radius:12px;padding:12px;min-width:0}
+.sc{overflow-x:auto}table{border-collapse:collapse;font:14px Calibri,Carlito,"Segoe UI",Arial,sans-serif;background:var(--cd)}
+th,td{border:1px solid var(--bd);padding:0 2px;text-align:center;white-space:nowrap;height:21px;font-weight:400}th{background:var(--hd)}
+td input{border:0;background:transparent;width:32px;text-align:center;padding:0;font:inherit;height:20px;color:inherit}
+td input.nm{width:70px;text-align:left}td input:focus{outline:2px solid var(--ac);background:var(--hl)}
+table.rt{margin-top:10px}table.rt td input{width:70px}#et2{width:100%}
+.gr{cursor:ns-resize;color:var(--mu);font-size:11px;touch-action:none;user-select:none;padding-right:1px}.nc{text-align:left}tr.fl td{background:var(--hl)}
+.mkr td{background:var(--hd)}td input.mk{color:var(--mu)}td input.mk.on{background:var(--hl);color:var(--ac);font-weight:700}
+.rep{--bg:#fff;--cd:#fff;--tx:#111;--mu:#555;--bd:#999;--hd:#eee;background:#fff;color:#111;padding:10px;overflow-x:auto;border:1px solid var(--bd);border-radius:8px}.rep th,.rep td{padding:0 5px}
+td.yl{background:#ffe600;color:#000}td.rd{background:#e53935;color:#fff}
+td.sel{background-image:linear-gradient(rgba(26,111,214,.2),rgba(26,111,214,.2));box-shadow:inset var(--l,0px) 0 0 var(--ac),inset calc(var(--r,0px)*-1) 0 0 var(--ac),inset 0 var(--t,0px) 0 var(--ac),inset 0 calc(var(--b,0px)*-1) 0 var(--ac)}td.sL{--l:2px}td.sR{--r:2px}td.sT{--t:2px}td.sB{--b:2px}td.sel input{background:transparent}
+.gh{background:none;border:1px solid var(--bd);border-radius:8px;padding:8px 14px;cursor:pointer}select.in{font:inherit}.nav-r{margin-left:auto}
+@media print{body *{visibility:hidden}#rep,#rep *{visibility:visible}#rep{position:absolute;left:0;top:0;width:100%;border:0}}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script></head><body><div class="w" id="app"></div><script>
+const BUILD="b5";
+const MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SEED={"k":977,"L":[{"m":[1,2,3,4,5,6,7,8,9,10,11,12,13,14],"b":[{"n":"vijay","q":[0,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"vijay","v":[39,35,36,36,37,38,36,null,null,37,17,27,null,31]},{"n":"vijay","v":[29,26,24,4,26,28,25,null,null,27,27,38,null,29]},{"n":"vijay","v":[36,31,27,34,14,36,33,null,null,30,27,28,null,33]},{"n":"vijay","v":[33,29,30,31,32,30,29,null,null,28,26,5,null,16]},{"n":"vijay","v":[28,24,22,28,24,26,24,null,null,24,21,null,null,22]},{"n":"vijay","v":[39,38,37,42,33,41,37,null,null,40,36,null,null,35]},{"n":"vijay","v":[11,8,10,11,9,12,null,null,null,11,9,null,null,9]},{"n":"vijay","v":[30,20,25,26,28,29,24,null,null,14,24,null,null,29]},{"n":"vijay","v":[2,2,3,2,2,2,2,null,null,2,3,null,null,3]},{"n":"vijay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"vijay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"vijay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"vijay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"vijay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"vijay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]}]},{"n":"Balaji","q":[0,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"Balaji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Balaji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Balaji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Balaji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Balaji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Balaji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Balaji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Balaji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Manoj","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Manoj","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Manoj","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Manoj","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Manoj","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Manoj","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Manoj","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null]}]}]},{"m":[15,16,17,18,19,20,21,22,23,24,25,26,27,28,29],"b":[{"n":"AMAR","q":[0,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"AMAR","v":[28,28,23,31,26,26,25,26,3,25,28,25,31,28,21]},{"n":"AMAR","v":[31,29,28,30,24,28,29,20,16,27,27,26,25,27,9]},{"n":"AMAR","v":[26,26,24,27,27,24,23,24,21,25,27,25,26,24,23]},{"n":"AMAR","v":[28,30,26,29,28,28,30,28,28,25,30,26,28,31,25]},{"n":"AMAR","v":[27,29,16,30,31,16,21,30,28,26,28,30,30,27,29]},{"n":"AMAR","v":[24,31,24,33,30,32,33,11,31,34,30,1,28,32,30]},{"n":"AMAR","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"AMAR","v":[26,29,14,27,28,30,20,29,30,31,30,27,29,27,27]},{"n":"AMAR","v":[31,27,26,28,29,28,28,25,29,24,29,20,29,26,29]},{"n":"AMAR","v":[30,26,23,28,28,null,30,26,29,28,27,22,29,28,27]},{"n":"AMAR","v":[29,29,28,31,30,29,30,26,31,23,31,13,29,27,27]},{"n":"AMAR","v":[30,28,31,27,29,29,23,21,29,13,14,12,29,26,29]},{"n":"AMAR","v":[28,29,26,28,26,26,21,25,26,19,null,20,29,26,26]},{"n":"AMAR","v":[28,30,28,25,28,24,26,8,28,23,25,20,23,25,25]},{"n":"AMAR","v":[28,27,26,26,28,27,28,25,27,24,25,25,27,22,27]}]},{"n":"Balajii","q":[0,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"Balajii","v":[4,30,27,28,28,30,28,28,20,25,27,25,27,28,26]},{"n":"Balajii","v":[29,29,29,30,28,28,30,29,null,24,30,26,29,24,26]},{"n":"Balajii","v":[30,23,26,27,27,30,27,23,19,27,26,23,27,22,13]},{"n":"Balajii","v":[30,31,24,25,30,24,29,29,26,28,31,26,31,30,31]},{"n":"Balajii","v":[26,29,19,29,29,25,24,27,29,23,29,24,29,28,27]},{"n":"Balajii","v":[28,31,21,31,30,25,32,30,28,28,28,26,31,25,30]},{"n":"Balajii","v":[21,27,8,27,24,28,27,25,26,29,28,28,27,26,25]},{"n":"Balajii","v":[24,25,20,26,22,9,22,27,25,21,26,25,25,23,25]},{"n":"Balajii","v":[16,21,7,19,21,18,16,17,18,18,20,13,20,20,20]},{"n":"Balajii","v":[20,19,18,19,18,17,19,18,15,18,16,10,18,19,17]},{"n":"Balajii","v":[19,19,15,14,16,14,15,16,16,7,15,11,19,17,17]},{"n":"Balajii","v":[8,7,5,6,5,3,2,6,5,5,null,6,7,6,6]},{"n":"Balajii","v":[18,24,23,25,23,24,24,25,25,15,4,15,21,23,22]},{"n":"Balajii","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Balajii","v":[26,25,23,24,25,25,26,8,26,21,23,20,24,23,22]}]}]},{"m":[30,31,32,33,34,35,36,37,38,39,40,41,42,43,44],"b":[{"n":"Ramesh","q":[0,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"Ramesh","v":[29,30,30,32,30,30,32,32,32,31,31,30,30,31,30]},{"n":"Ramesh","v":[29,31,31,30,31,29,29,32,31,28,30,28,28,31,25]},{"n":"Ramesh","v":[26,30,31,32,30,30,31,33,31,29,29,28,31,31,26]},{"n":"Ramesh","v":[27,30,24,33,32,27,29,33,32,30,31,29,28,31,26]},{"n":"Ramesh","v":[29,28,31,27,30,29,24,32,32,27,31,31,27,32,24]},{"n":"Ramesh","v":[34,36,37,37,36,25,38,38,37,36,34,38,32,35,33]},{"n":"Ramesh","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Ramesh","v":[28,30,32,31,30,25,31,25,30,31,28,31,27,30,26]},{"n":"Ramesh","v":[29,28,30,28,32,27,26,31,30,28,27,25,25,30,25]},{"n":"Ramesh","v":[21,25,27,23,30,27,27,27,27,29,27,29,26,29,27]},{"n":"Ramesh","v":[23,24,31,31,21,28,27,29,22,28,25,28,27,26,25]},{"n":"Ramesh","v":[22,29,30,30,29,30,31,31,31,30,27,26,29,29,27]},{"n":"Ramesh","v":[32,28,25,37,32,29,32,33,31,32,32,17,32,34,31]},{"n":"Ramesh","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Ramesh","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}]},{"n":"Ranjit","q":[0,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"Ranjit","v":[29,26,32,32,31,21,31,31,31,29,27,23,30,30,28]},{"n":"Ranjit","v":[26,26,29,28,28,26,28,29,25,25,27,23,28,30,24]},{"n":"Ranjit","v":[28,29,31,29,31,29,29,30,31,28,28,31,25,31,28]},{"n":"Ranjit","v":[28,29,26,31,31,29,31,30,30,28,27,31,30,30,27]},{"n":"Ranjit","v":[25,27,29,29,30,23,22,29,29,29,27,29,28,24,25]},{"n":"Ranjit","v":[28,29,30,29,29,21,21,28,28,26,25,28,27,30,22]},{"n":"Ranjit","v":[9,22,22,20,23,18,22,22,23,23,23,23,22,22,16]},{"n":"Ranjit","v":[21,29,24,25,29,23,27,27,30,28,29,27,19,30,21]},{"n":"Ranjit","v":[21,27,29,31,32,22,29,19,30,28,28,28,27,25,25]},{"n":"Ranjit","v":[3,5,5,7,5,5,5,5,28,4,5,5,4,6,4]},{"n":"Ranjit","v":[13,16,16,16,12,15,15,15,14,13,12,12,13,10,11]},{"n":"Ranjit","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Ranjit","v":[18,24,28,28,27,25,27,28,26,27,23,28,28,19,25]},{"n":"Ranjit","v":[21,28,27,26,26,24,25,26,27,26,25,27,26,26,23]},{"n":"PK","v":[null,26,25,25,21,22,20,26,28,26,25,27,26,25,25]}]}]},{"m":[45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60],"b":[{"n":"Bansi","q":[206,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"Bansi","v":[22,31,29,29,23,31,30,31,30,30,26,26,31,29,29,30]},{"n":"Bansi","v":[null,29,29,30,27,30,30,31,30,29,9,25,29,30,25,29]},{"n":"Bansi","v":[31,31,31,29,28,31,31,16,31,30,30,26,31,23,18,31]},{"n":"Bansi","v":[31,30,25,28,30,28,29,29,29,30,30,26,27,30,30,30]},{"n":"Bansi","v":[30,30,29,13,29,31,30,26,30,30,30,29,30,28,27,31]},{"n":"Bansi","v":[27,27,27,15,25,26,26,26,26,25,27,26,27,25,22,26]},{"n":"Bansi","v":[34,35,34,26,35,36,31,33,35,34,35,33,34,35,34,32]},{"n":"Bansi","v":[29,30,31,19,30,31,32,28,30,30,27,30,31,27,18,27]},{"n":"Bansi","v":[30,30,29,29,30,30,30,29,29,30,30,30,29,30,29,22]},{"n":"Bansi","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Bansi","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"RK","v":[24,23,25,23,24,26,27,23,21,25,17,21,26,23,22,26]},{"n":"RK","v":[31,25,29,27,29,31,25,28,26,29,29,22,25,25,29,30]},{"n":"RK","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"RK","v":[24,24,25,26,25,25,23,23,23,25,22,20,23,23,23,23]}]},{"n":"Munna","q":[174,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"Munna","v":[4,31,31,30,29,31,31,30,30,30,28,28,30,31,28,30]},{"n":"Munna","v":[29,28,28,28,28,28,29,18,27,29,18,28,29,27,9,27]},{"n":"Munna","v":[29,30,28,31,30,29,29,30,29,30,28,23,29,28,28,29]},{"n":"Munna","v":[28,28,28,29,28,28,26,28,28,28,27,22,28,27,26,28]},{"n":"Munna","v":[32,31,30,26,31,31,31,30,31,30,31,31,31,29,31,27]},{"n":"Munna","v":[36,37,35,26,36,37,37,35,32,32,35,31,35,33,35,36]},{"n":"Munna","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Munna","v":[31,31,31,28,30,30,25,26,31,30,30,30,23,30,24,29]},{"n":"Munna","v":[29,30,30,22,31,32,31,31,30,29,30,30,31,29,28,29]},{"n":"Munna","v":[null,null,19,18,17,18,19,19,18,18,19,17,18,17,17,8]},{"n":"Munna","v":[18,19,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Munna","v":[19,28,30,29,30,30,30,29,29,28,29,30,28,29,29,27]},{"n":"Munna","v":[28,27,29,27,27,27,26,27,28,27,20,27,29,27,27,28]},{"n":"Munna","v":[2,2,1,1,2,1,1,1,2,1,1,1,1,1,2,1]},{"n":"Munna","v":[26,24,25,26,26,26,28,26,25,27,28,27,27,9,25,27]}]}]},{"m":[61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76],"b":[{"n":"Sunny","q":[0,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"Sunny","v":[26,25,30,30,32,30,33,30,32,32,32,29,32,32,31,32]},{"n":"Sunny","v":[29,25,30,28,32,28,32,30,30,30,30,33,31,32,30,25]},{"n":"Sunny","v":[26,28,29,26,29,30,30,28,28,31,28,29,29,27,29,28]},{"n":"Sunny","v":[28,27,29,28,32,32,31,25,31,30,30,33,32,31,32,30]},{"n":"Sunny","v":[31,26,29,30,31,26,33,31,31,31,33,30,31,29,30,30]},{"n":"Sunny","v":[30,28,29,30,33,14,33,30,30,32,31,30,32,31,28,32]},{"n":"Sunny","v":[29,32,36,32,37,36,36,33,37,36,30,32,34,31,33,36]},{"n":"Sunny","v":[30,null,21,18,30,31,31,29,29,29,30,27,25,26,27,29]},{"n":"Sunny","v":[30,null,31,31,31,32,32,28,32,28,30,29,31,32,31,31]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Ashok","v":[12,null,23,21,2,19,24,4,11,20,20,22,22,20,14,19]}]},{"n":"Bapuji","q":[236,0,0],"p":[2.2,2.4,0,0],"mk":[2.4,2.4,2.4,2.4,null,null,null,null,null,null,null,null,null,2.4,2.4,2.4],"r":[{"n":"Bapuji","v":[28,25,30,29,30,27,29,31,29,29,30,26,30,30,24,21]},{"n":"Bapuji","v":[27,26,29,27,31,30,28,28,30,30,30,30,28,29,28,30]},{"n":"Bapuji","v":[25,26,31,24,31,30,31,29,29,31,29,31,30,30,31,28]},{"n":"Bapuji","v":[30,27,30,28,31,30,31,27,29,31,32,31,28,27,30,28]},{"n":"Bapuji","v":[28,25,28,27,30,6,28,27,29,30,28,27,26,24,27,27]},{"n":"Bapuji","v":[32,31,34,32,36,35,36,29,33,35,34,30,34,31,20,31]},{"n":"Bapuji","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Bapuji","v":[28,null,7,22,28,25,29,28,30,25,27,27,26,19,28,28]},{"n":"Bapuji","v":[30,null,24,26,25,31,32,26,26,29,24,28,26,28,30,29]},{"n":"Bapuji","v":[10,null,9,11,9,10,10,9,10,11,10,10,10,8,10,10]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Satya","v":[23,null,26,24,25,25,25,21,1,25,27,25,25,22,25,25]}]}]},{"m":[77,78,79,80,81,82,83,84,85,86,87,88,89,90,91],"b":[{"n":"Jay","q":[387,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,2.4,null,null,null,2.4,null,null],"r":[{"n":"Jay","v":[30,31,30,29,30,27,29,27,26,29,29,30,27,27,27]},{"n":"Jay","v":[28,28,29,28,27,30,29,29,26,30,30,28,25,26,26]},{"n":"Jay","v":[29,29,30,29,28,28,30,26,25,26,28,27,25,27,26]},{"n":"Jay","v":[26,27,29,28,30,27,26,30,13,29,28,25,27,29,27]},{"n":"Jay","v":[31,30,30,28,30,29,26,29,25,28,30,31,26,30,26]},{"n":"Jay","v":[35,37,36,30,38,37,36,34,22,36,37,24,30,32,32]},{"n":"Jay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Jay","v":[30,30,30,31,33,31,30,27,27,30,28,29,29,28,29]},{"n":"Jay","v":[31,31,31,30,30,31,31,30,28,30,26,28,27,30,29]},{"n":"Jay","v":[26,27,30,29,29,25,25,28,25,26,27,29,29,27,9]},{"n":"Jay","v":[12,13,15,14,13,13,11,14,12,14,14,15,11,14,14]},{"n":"Jay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Jay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Jay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Jay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}]},{"n":"Sunil","q":[410,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,null,null,null,null,null,2.4,null,null,null,2.4,null,null],"r":[{"n":"Sunil","v":[28,23,30,28,30,30,28,22,27,27,30,32,27,27,29]},{"n":"Sunil","v":[30,31,28,30,31,30,30,29,18,32,32,26,25,30,28]},{"n":"Sunil","v":[29,30,2,29,28,20,27,28,27,30,29,31,29,28,24]},{"n":"Sunil","v":[24,24,23,23,22,23,23,22,14,23,23,22,22,24,23]},{"n":"Sunil","v":[28,21,25,30,30,30,29,30,15,30,31,30,29,30,29]},{"n":"Sunil","v":[31,30,32,31,31,30,30,29,28,32,30,31,28,32,29]},{"n":"Sunil","v":[33,33,33,33,35,34,31,33,26,35,36,13,29,34,31]},{"n":"Sunil","v":[23,24,24,24,25,24,23,25,20,24,23,24,24,27,25]},{"n":"Sunil","v":[28,27,25,26,27,21,26,27,24,27,24,30,26,29,20]},{"n":"Sunil","v":[25,27,25,26,27,20,28,24,26,25,25,27,28,26,25]},{"n":"Sunil","v":[32,35,35,35,33,32,30,32,26,33,34,30,32,33,30]},{"n":"Sunil","v":[34,35,36,32,35,35,29,35,31,35,23,36,33,35,35]},{"n":"Sunil","v":[36,38,35,34,39,39,34,37,34,36,37,39,30,37,36]},{"n":"Sunil","v":[34,34,36,34,36,34,32,32,27,35,34,35,29,33,35]},{"n":"Sunil","v":[35,33,35,33,34,34,32,23,27,30,29,31,28,30,29]}]}]},{"m":[92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107],"b":[{"n":"Santosh","q":[288,0,0],"p":[2.2,2.4,0,0],"mk":[2.4,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null],"r":[{"n":"Santosh","v":[24,28,31,25,22,32,32,30,28,31,29,31,31,30,30,29]},{"n":"Santosh","v":[28,29,30,21,25,28,31,27,28,30,28,30,28,25,28,29]},{"n":"Santosh","v":[29,28,30,28,27,29,29,25,28,29,29,27,31,10,31,29]},{"n":"Santosh","v":[31,31,27,31,31,32,30,29,23,30,32,33,3,29,32,32]},{"n":"Santosh","v":[28,29,27,27,29,31,30,24,30,28,28,31,30,27,20,10]},{"n":"Santosh","v":[26,30,28,27,30,31,28,25,28,30,28,29,31,30,29,26]},{"n":"Santosh","v":[31,27,34,23,33,34,29,33,31,33,33,31,33,27,31,31]},{"n":"Santosh","v":[28,25,30,27,29,29,29,29,25,28,26,28,27,25,27,28]},{"n":"Santosh","v":[29,30,12,30,30,25,28,30,27,29,25,23,28,27,27,28]},{"n":"Santosh","v":[27,25,26,25,28,21,24,28,28,26,22,27,26,29,26,22]},{"n":"Santosh","v":[17,15,15,15,18,17,16,17,18,19,16,13,16,12,14,14]},{"n":"Santosh","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Santosh","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Santosh","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Santosh","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}]},{"n":"Sanjay","q":[287,0,0],"p":[2.2,2.4,0,0],"mk":[2.4,2.4,2.4,2.4,2.4,2.4,null,2.4,2.4,2.4,null,null,null,null,null,null],"r":[{"n":"Sanjay","v":[19,23,24,24,11,27,29,17,28,27,24,27,28,25,20,26]},{"n":"Sanjay","v":[28,27,25,27,25,28,25,20,24,27,25,26,28,6,27,27]},{"n":"Sanjay","v":[26,26,25,26,25,31,28,21,27,29,28,27,27,28,24,32]},{"n":"Sanjay","v":[19,26,24,21,23,25,25,22,15,28,18,26,25,20,27,27]},{"n":"Sanjay","v":[19,22,25,21,24,23,23,17,24,26,26,28,25,22,22,13]},{"n":"Sanjay","v":[27,24,25,25,33,35,28,34,30,30,31,30,34,27,28,33]},{"n":"Sanjay","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Sanjay","v":[29,28,32,28,31,29,30,32,28,29,28,30,31,32,28,30]},{"n":"Sanjay","v":[27,26,3,27,26,28,29,29,28,25,27,30,31,30,26,31]},{"n":"Sanjay","v":[26,29,24,30,25,24,28,32,27,29,27,21,27,25,30,28]},{"n":"Sanjay","v":[24,28,23,22,12,23,28,31,25,25,22,22,25,28,26,28]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Goluraajh","v":[34,37,29,29,35,33,29,38,33,35,35,36,32,33,32,29]},{"n":"Goluraajh","v":[30,30,29,29,29,28,26,30,28,29,29,27,32,33,30,31]}]}]},{"m":[108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123],"b":[{"n":"Ashwin","q":[390,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,2.4,null,null,null,null,2.4,null,null,null,null,null,null,null],"r":[{"n":"Ashwin","v":[27,26,24,25,26,null,23,26,24,27,25,27,26,25,27,21]},{"n":"Ashwin","v":[26,28,25,24,28,25,24,23,20,27,24,27,27,26,28,26]},{"n":"Ashwin","v":[28,29,26,22,29,31,27,24,27,25,25,28,21,28,29,26]},{"n":"Ashwin","v":[29,28,25,9,26,27,24,25,25,27,26,29,24,27,28,28]},{"n":"Ashwin","v":[26,25,26,25,28,15,24,21,22,26,25,28,27,26,24,28]},{"n":"Ashwin","v":[34,33,30,30,35,7,28,32,30,33,30,32,33,34,31,30]},{"n":"Ashwin","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"Ashwin","v":[30,29,28,27,31,24,27,29,30,30,30,31,30,30,31,28]},{"n":"Ashwin","v":[29,29,29,25,30,31,13,30,29,29,28,31,28,32,31,33]},{"n":"Ashwin","v":[27,27,21,26,28,29,28,29,25,27,29,31,21,30,29,28]},{"n":"Ashwin","v":[28,30,22,27,29,30,28,29,24,29,30,16,30,30,28,30]},{"n":"Ashwin","v":[29,30,28,29,29,30,32,31,30,30,32,30,31,32,31,32]},{"n":"Ashwin","v":[40,38,35,38,41,44,44,42,36,40,39,39,44,42,39,44]},{"n":"Ashwin","v":[24,24,23,23,25,27,26,26,21,23,23,21,17,22,26,27]},{"n":"Ashwin","v":[32,32,30,31,33,33,30,34,30,33,28,31,27,34,34,33]}]},{"n":"Manoj","q":[441,0,0],"p":[2.2,2.4,0,0],"mk":[null,null,null,2.4,null,null,null,null,2.4,null,null,null,null,null,null,null],"r":[{"n":"Manoj","v":[32,32,31,31,32,26,31,32,31,31,31,34,31,32,32,31]},{"n":"Manoj","v":[31,32,30,30,32,24,31,32,30,31,31,33,32,31,32,31]},{"n":"Manoj","v":[32,31,31,29,32,33,31,32,28,31,30,32,33,31,32,30]},{"n":"Manoj","v":[31,31,31,29,32,32,29,32,29,31,32,32,30,32,32,27]},{"n":"Manoj","v":[31,31,30,15,32,31,29,31,31,30,31,32,32,32,30,31]},{"n":"Manoj","v":[31,31,30,29,32,31,30,31,30,32,31,33,33,32,31,32]},{"n":"Manoj","v":[36,37,36,35,37,38,35,36,32,32,35,39,37,37,37,37]},{"n":"Manoj","v":[2,2,3,3,3,2,3,3,2,3,2,3,3,3,3,2]},{"n":"Manoj","v":[26,28,null,26,28,29,29,28,28,28,25,23,31,28,29,29]},{"n":"Manoj","v":[26,27,26,27,25,27,26,27,26,29,27,30,23,28,28,27]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},{"n":"","v":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}]}]}]},K="prodreg-v1",DEF=SEED.L.map(l=>({m:l.m,n:l.b.map(b=>b.n)}));
+let DB,V={};const $=s=>document.querySelector(s);
+try{DB=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!DB||!DB.y)DB={y:{"2026":{"9":{p1:SEED}}}};
+const norm=db=>Object.values(db.y).forEach(Y=>Object.values(Y).forEach(M=>Object.values(M).forEach(pe=>pe.L.forEach(l=>l.b.forEach(b=>{if(!Array.isArray(b.q))b.q=[b.q||0,0,0];while(b.p.length<4)b.p.push(0);if(!b.mk)b.mk=l.m.map(()=>null)})))));norm(DB);
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(DB))}catch(e){}scheduleBackup()},
+dim=(y,m)=>new Date(y,m,0).getDate(),rng=(y,m,p)=>p=="p1"?[1,15]:[16,dim(y,m)],
+P=()=>DB.y[V.y][V.m][V.p],sum=a=>a.reduce((s,v)=>s+(v||0),0),qt=b=>sum(b.r.map(r=>sum(r.v))),
+fm=(n,d=0)=>n.toLocaleString("en-IN",{minimumFractionDigits:d,maximumFractionDigits:d}),
+T=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v},
+esc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;"),
+num=v=>{let s=String(v).trim();s=/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)?s.replace(/,/g,""):s.replace(",",".");const n=parseFloat(s);return isNaN(n)?null:n};
+function prevP(y,m,p){const c=+y*100+m*2+(p=="p2"?1:0);let bk=0,r=null;Object.entries(DB.y).forEach(([Y,Ms])=>Object.entries(Ms).forEach(([M,ps])=>["p1","p2"].forEach(q=>{const k=+Y*100+M*2+(q=="p2"?1:0);if(ps[q]&&k<c&&k>bk){bk=k;r=ps[q]}})));return r}
+const topName=b=>{const c={};b.r.forEach(r=>r.n&&(c[r.n]=(c[r.n]||0)+1));const e=Object.entries(c).sort((a,z)=>z[1]-a[1])[0];return e?e[0]:b.n};
+function mk(y,m,p){const[a,z]=rng(y,m,p),n=z-a+1,pv=prevP(y,m,p),S=pv?pv.L:DEF.map(d=>({m:d.m,b:d.n.map(x=>({n:x,p:[2.2,2.4,0,0]}))}));
+return{k:pv?pv.k||977:977,L:S.map(l=>({m:l.m,b:l.b.map(b=>{const x=pv?topName(b):b.n;return{n:x,q:[0,0,0],p:b.p.slice(),mk:b.mk?b.mk.slice():l.m.map(()=>null),r:Array.from({length:n},()=>({n:x,v:l.m.map(()=>null)}))}})}))}}
+function go(y,m,p,t){V={y,m,p,t:t==null?0:t};if(p){const M=DB.y[y][m]=DB.y[y][m]||{};if(!M[p]){M[p]=mk(y,m,p);save()}}R();window.scrollTo(0,0)}
+const tab=t=>{V.t=t;R()},goB=()=>{V={bk:1};R();window.scrollTo(0,0)};
+function R(){try{localStorage.setItem("prodreg-view",JSON.stringify({y:V.y,m:V.m,p:V.p,t:V.t,bk:V.bk,rq:V.rq}))}catch(e){}const{y,m,p}=V;let h=`<nav><button class="l" onclick="go()">Years</button>`;
+if(V.bk)h+=" › <b>Backup</b>";if(y)h+=` › <button class="l" onclick="go('${y}')">${y}</button>`;
+if(m)h+=` › <button class="l" onclick="go('${y}','${m}')">${MN[m-1]}</button>`;
+if(p)h+=` › <b>${rng(y,m,p).join("–")}</b>`;
+h+=`<span class="nav-r"></span><button class="l" onclick="goB()">Backup</button><span class="mu" style="font-size:10px;margin-left:6px">${BUILD}</span></nav>`+(V.bk?pgBk():!y?pgY():!m?pgM():!p?pgH():pgP());$("#app").innerHTML=h;SEL=null;LF=null;$("#app").querySelectorAll("input[data-g]").forEach(i=>{i.setAttribute("enterkeyhint","enter");const[j,k,x]=i.dataset.g.split(",").map(Number);i.tabIndex=(j*20+x+1)*20+k+1});if(V.bk){bindBk();renderBackup()}if(p){V.t==="e"?et():V.t==="r"?rp():calc();fit()}}
+function pgY(){const ys=Object.keys(DB.y).sort();return`<h1>Production Register</h1><p class="mu">Create a year, then select it to open its months. Data is saved in this browser and backed up from the Backup page.</p>
+<div class="f"><input id="ny" class="in" inputmode="numeric" maxlength="4" placeholder="Year, e.g. 2027" onkeydown="event.key=='Enter'&&addY()"><button class="b" onclick="addY()">Create year</button></div><p id="er" class="mu"></p>
+<h2>Select year</h2><div class="g">${ys.map(y=>`<button class="c" onclick="go('${y}')"><b>${y}</b><span class="mu">${Object.keys(DB.y[y]).length} month(s) started</span></button>`).join("")||'<p class="mu">No years yet.</p>'}</div>`}
+function addY(){const v=$("#ny").value.trim();if(!/^(20|21)\d\d$/.test(v))return T("er","Enter a year between 2000 and 2199.");if(DB.y[v])return T("er",v+" already exists.");DB.y[v]={};save();R()}
+function pgM(){const Y=DB.y[V.y];return`<h1>${V.y}</h1><p class="mu">Select a month.</p><div class="g">${MN.map((n,i)=>{const M=Y[i+1]||{},c=(M.p1?1:0)+(M.p2?1:0);return`<button class="c" onclick="go('${V.y}','${i+1}')"><b>${n}</b><span class="mu">${c?c+" of 2 portions started":"Not started"}</span></button>`}).join("")}</div>`}
+const tot=p=>sum(p.L.map(l=>sum(l.b.map(qt))));
+function pgH(){const{y,m}=V,M=DB.y[y][m]||{};return`<h1>${MN[m-1]} ${y}</h1><p class="mu">Each month has two portions.</p><div class="g" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">${["p1","p2"].map(p=>{const[a,z]=rng(y,m,p);return`<button class="c" onclick="go('${y}','${m}','${p}')"><b>${a} – ${z}</b><span class="mu">${M[p]?"Total production "+fm(tot(M[p])):"Not started — tap to create"}</span></button>`}).join("")}</div>`}
+function pgP(){const t=V.t;return`<h1>${MN[V.m-1]} ${V.y} · ${rng(V.y,V.m,V.p).join("–")}</h1><div class="tb">${P().L.map((_,i)=>`<button class="${t===i?"on":""}" onclick="tab(${i})">Line ${i+1}</button>`).join("")}<button class="${t==="e"?"on":""}" onclick="tab('e')">Efficiency</button><button class="${t==="r"?"on":""}" onclick="tab('r')">Report</button></div>${t==="e"?'<div id="et"></div>':t==="r"?rpg():ln(t)}`}
+function ln(i){const l=P().L[i],a=rng(V.y,V.m,V.p)[0];return`<div class="bs">${l.b.map((b,j)=>`<section class="bk" id="b${j}">
+<div class="f" style="justify-content:space-between;align-items:center;margin-bottom:6px"><input class="pn" value="${esc(b.n)}" title="Person name (applies to all rows)" onchange="nm(${i},${j},this.value)"><span class="mu">Total <b id="bt${j}"></b></span></div>
+<div class="sc"><table><thead><tr class="mkr"><th colspan="2" title="Blank = first rate. Type a rate (e.g. 2.4) above a column to move that column to the next rate row.">Rate ▸${l.m.map((_,x)=>`<td><input class="mk" data-g="${j},-1,${x}" inputmode="decimal" value="${b.mk[x]==null?"":b.mk[x]}" oninput="mkv(${i},${j},${x},this.value)">`).join("")}<th><th><tr><th>Name<th>Date${l.m.map(x=>`<th>${x}`).join("")}<th>Total<th>Count</thead><tbody>${b.r.map((r,k)=>`<tr data-j="${j}" data-k="${k}"><td class="nc"><span class="gr" title="Drag up or down to copy this name" onpointerdown="fs(event,${i},${j},${k})">⠿</span><input class="nm" data-g="${j},${k},-1" value="${esc(r.n)}" oninput="rn(${i},${j},${k},this.value)"><td>${a+k}/${V.m}/${V.y}${r.v.map((v,x)=>`<td class="${cls(v)}"><input data-g="${j},${k},${x}" inputmode="decimal" value="${v==null?"":v}" oninput="sv(${i},${j},${k},${x},this.value)">`).join("")}<th id="s${j}_${k}"><th id="c${j}_${k}">`).join("")}</tbody>
+<tfoot><tr><th colspan="2">Total${l.m.map((_,x)=>`<th id="ct${j}_${x}">`).join("")}<th id="gt${j}"><th><tr><th colspan="2">Average${l.m.map((_,x)=>`<th id="ca${j}_${x}">`).join("")}<th id="ga${j}"><th></tfoot></table></div>
+<table class="rt"><thead><tr><th>Rate<th>Column sum<th>Add<th>Quantity<th>Amount</thead>${[0,1,2,3].map(r=>`<tr><td><input id="pr${r}${j}" data-q="${r},0" inputmode="decimal" value="${b.p[r]||""}" oninput="rt(${i},${j},${r},this.value)"><td id="sm${r}${j}">${r?"":"—"}<td>${r?`<input data-q="${r},1" inputmode="decimal" value="${b.q[r-1]||""}" placeholder="0" oninput="rq(${i},${j},${r-1},this.value)">`:"—"}<td id="qa${r}${j}"><td id="a${r}${j}">`).join("")}<tr><th>Total<th><th><th id="qq${j}"><th id="aa${j}"></table><div class="mu" id="ov${j}"></div></section>`).join("")}</div>`}
+const app=$("#app"),nm=(i,j,v)=>{const b=P().L[i].b[j];b.n=v;b.r.forEach(r=>r.n=v);save();R()},
+rn=(i,j,k,v)=>{P().L[i].b[j].r[k].n=v;save()},
+sv=(i,j,k,x,v)=>{const n=P().L[i].b[j].r[k].v[x]=num(v);paint(j,k,x,n);save();calc()},
+rt=(i,j,r,v)=>{P().L[i].b[j].p[r]=num(v)||0;save();calc()},
+rq=(i,j,r,v)=>{P().L[i].b[j].q[r]=num(v)||0;save();calc()};
+const mkv=(i,j,x,v)=>{P().L[i].b[j].mk[x]=num(v);save();calc()};
+let SEL=null,dn=false;
+const multi=()=>SEL&&(SEL.ak!=SEL.fk||SEL.ax!=SEL.fx),
+rect=()=>({j:SEL.j,k1:Math.min(SEL.ak,SEL.fk),k2:Math.max(SEL.ak,SEL.fk),x1:Math.min(SEL.ax,SEL.fx),x2:Math.max(SEL.ax,SEL.fx)});
+let UT=0,LF=null;
+["pointerdown","touchstart","mousedown"].forEach(ev=>document.addEventListener(ev,()=>{UT=Date.now()},{capture:true,passive:true}));
+document.addEventListener("keydown",e=>{if(e.key=="Tab"||e.key.startsWith("Arrow"))UT=Date.now()},true);
+app.addEventListener("focusin",e=>{const t=e.target;
+if(t.dataset&&t.dataset.g){const[j,k,x]=t.dataset.g.split(",").map(Number);
+/* mobile keyboards: the Enter/Next key jumps to the next box on the right by itself — send it down instead */
+if(LF&&LF.j==j&&Date.now()-UT>500){const n=P().L[V.t].m.length;
+if((k==LF.k&&x==LF.x+1)||(LF.x==n-1&&k==LF.k+1&&x==0&&n>1)){let nk=LF.k+1,nx=LF.x;const K=P().L[V.t].b[j].r.length;if(nk>=K){nk=0;nx++}
+const el=app.querySelector(`[data-g="${j},${nk},${nx}"]`);if(el){LF={j,k:nk,x:nx};el.focus();return}}}
+LF={j,k,x}}
+if(t.select&&(t.dataset.g||t.dataset.q))setTimeout(()=>t.select());if(t.dataset&&t.dataset.g&&!dn){const[j,k,x]=t.dataset.g.split(",").map(Number);SEL={j,ak:k,ax:x,fk:k,fx:x};hs()}});
+app.addEventListener("keydown",e=>{const t=e.target,d=t.dataset,key=(e.key==="Unidentified"&&e.keyCode===13)?"Enter":e.key;if(!d||!(d.g||d.q))return;
+if(d.g&&SEL){
+if((e.ctrlKey||e.metaKey)&&key.toLowerCase()=="a"){e.preventDefault();selAll();return}
+if(e.shiftKey&&key.startsWith("Arrow")){e.preventDefault();ext(key);return}
+if(key=="Escape"&&multi()){SEL.fk=SEL.ak;SEL.fx=SEL.ax;hs();return}
+if((key=="Delete"||key=="Backspace")&&multi()){e.preventDefault();clr();return}}
+if(key=="Tab"&&d.g){let[j,k,x]=d.g.split(",").map(Number);const n=P().L[V.t].m.length;x+=e.shiftKey?-1:1;if(x>=n){x=0;k++}else if(x<-1){x=n-1;k--}const el=app.querySelector(`[data-g="${j},${k},${x}"]`);if(el){e.preventDefault();el.focus()}return}
+const Lf=t.selectionStart==0,Rg=t.selectionEnd==t.value.length,sh=e.shiftKey,fw=(key=="Enter"&&!sh)||(key=="ArrowRight"&&Rg),bw=(key=="ArrowLeft"&&Lf)||(key=="Enter"&&sh);
+if(d.q){const bs=[...t.closest("table").querySelectorAll("input")],n=bs.indexOf(t),c=d.q.split(",")[1],same=b=>b.dataset.q.split(",")[1]==c;let nx;
+if(fw)nx=bs[n+1];else if(bw)nx=bs[n-1];else if(key=="ArrowDown")nx=bs.slice(n+1).find(same);else if(key=="ArrowUp")nx=bs.slice(0,n).reverse().find(same);else return;
+e.preventDefault();if(nx)nx.focus();return}
+let[j,k,x]=d.g.split(",").map(Number);const n=P().L[V.t].m.length;
+const K=P().L[V.t].b[j].r.length;if(key=="Enter"&&!sh){k++;if(k>=K){k=0;x++}}else if(key=="Enter"&&sh){k--;if(k<0){k=K-1;x--}}else if(key=="ArrowRight"&&Rg){x++}else if(key=="ArrowLeft"&&Lf){x--}else if(key=="ArrowDown")k++;else if(key=="ArrowUp")k--;else return;
+e.preventDefault();const el=app.querySelector(`[data-g="${j},${k},${x}"]`);if(el)el.focus()});
+function setCell(j,k,x,s){const l=P().L[V.t],bb=l.b[j],r=bb.r[k];if(x>=l.m.length)return;const el=app.querySelector(`[data-g="${j},${k},${x}"]`);if(k<0){if(x<0||!el)return;let v=null;if(s!==""){v=num(s);if(v==null)return}bb.mk[x]=v;el.value=v==null?"":v;return}if(!r)return;
+if(x<0){r.n=s;if(el)el.value=s;return}let v=null;if(s!==""){v=num(s);if(v==null)return}r.v[x]=v;if(el)el.value=v==null?"":v;paint(j,k,x,v)}
+app.addEventListener("paste",e=>{const g=e.target.dataset&&e.target.dataset.g;if(!g)return;e.preventDefault();
+let[j,k,x]=g.split(",").map(Number),t=(e.clipboardData.getData("text")||"").replace(/\r\n?/g,"\n");if(t.endsWith("\n"))t=t.slice(0,-1);
+const rows=t.split("\n").map(r=>r.split("\t").map(c=>c.replace(/^"([\s\S]*)"$/,"$1").trim()));
+if(rows.length==1&&rows[0].length==1&&multi()&&SEL.j==j){const q=rect();for(let a=q.k1;a<=q.k2;a++)for(let b=q.x1;b<=q.x2;b++)setCell(j,a,b,rows[0][0]);save();calc();return}
+if(multi()&&SEL.j==j){const q=rect();k=q.k1;x=q.x1}
+const isD=s=>/^\d{1,4}[\/\-.]\d{1,2}[\/\-.]\d{1,4}$/.test(s)||/^\d{1,2}[ \-][A-Za-z]{3}/.test(s)||+s>=30000,
+sk=x<0&&rows[0].length>1&&isD(rows[0][1]);
+rows.forEach((r,a)=>r.forEach((c,b)=>{if(x<0&&sk&&b==1)return;setCell(j,k+a,x<0?(b==0?-1:b-(sk?2:1)):x+b,c)}));save();calc()});
+app.addEventListener("mousedown",e=>{if(e.button)return;const g=e.target.dataset&&e.target.dataset.g;if(!g)return;const[j,k,x]=g.split(",").map(Number);
+if(e.shiftKey&&SEL&&SEL.j==j){e.preventDefault();SEL.fk=k;SEL.fx=x;hs();return}
+SEL={j,ak:k,ax:x,fk:k,fx:x};dn=true;hs()});
+app.addEventListener("mouseover",e=>{const g=dn&&e.target.dataset&&e.target.dataset.g;if(!g)return;const[j,k,x]=g.split(",").map(Number);
+if(SEL&&SEL.j==j&&(SEL.fk!=k||SEL.fx!=x)){SEL.fk=k;SEL.fx=x;hs();getSelection().removeAllRanges()}});
+addEventListener("mouseup",()=>{dn=false});
+const cls=v=>v!=null&&v>=60?"rd":v!=null&&v>=50?"yl":"";
+function paint(j,k,x,v){const el=app.querySelector(`[data-g="${j},${k},${x}"]`);if(el){el.parentElement.classList.toggle("yl",cls(v)=="yl");el.parentElement.classList.toggle("rd",cls(v)=="rd")}}
+function hs(){app.querySelectorAll("td.sel").forEach(c=>c.classList.remove("sel","sT","sB","sL","sR"));if(!SEL||!multi())return;const q=rect();
+for(let k=q.k1;k<=q.k2;k++)for(let x=q.x1;x<=q.x2;x++){const el=app.querySelector(`[data-g="${q.j},${k},${x}"]`);if(!el)continue;const c=el.parentElement;c.classList.add("sel");
+if(k==q.k1)c.classList.add("sT");if(k==q.k2)c.classList.add("sB");if(x==q.x1)c.classList.add("sL");if(x==q.x2)c.classList.add("sR")}}
+function ext(key){const l=P().L[V.t],n=l.m.length,K=l.b[SEL.j].r.length;if(key=="ArrowUp")SEL.fk=Math.max(-1,SEL.fk-1);else if(key=="ArrowDown")SEL.fk=Math.min(K-1,SEL.fk+1);else if(key=="ArrowLeft")SEL.fx=Math.max(-1,SEL.fx-1);else SEL.fx=Math.min(n-1,SEL.fx+1);hs()}
+function selAll(){const l=P().L[V.t],b=l.b[SEL.j];SEL={j:SEL.j,ak:0,ax:0,fk:b.r.length-1,fx:l.m.length-1};hs()}
+function clr(){const q=rect();for(let k=q.k1;k<=q.k2;k++)for(let x=q.x1;x<=q.x2;x++)setCell(q.j,k,x,"");save();calc()}
+function cp(e,cut){if(!SEL||!(e.target.dataset&&e.target.dataset.g)||!multi())return;const q=rect(),a=rng(V.y,V.m,V.p)[0],rows=[];
+for(let k=q.k1;k<=q.k2;k++){const r=[];for(let x=q.x1;x<=q.x2;x++){const el=app.querySelector(`[data-g="${q.j},${k},${x}"]`);r.push(el?el.value:"");if(x==-1&&q.x2>=0)r.push(k<0?"":`${a+k}/${V.m}/${V.y}`)}rows.push(r.join("\t"))}
+e.preventDefault();e.clipboardData.setData("text/plain",rows.join("\n"));if(cut)clr()}
+app.addEventListener("copy",e=>cp(e,0));app.addEventListener("cut",e=>cp(e,1));
+let FS=null;
+function hl(){app.querySelectorAll("tr.fl").forEach(r=>r.classList.remove("fl"));if(FS)for(let q=Math.min(FS.k,FS.e);q<=Math.max(FS.k,FS.e);q++){const r=app.querySelector(`tr[data-j="${FS.j}"][data-k="${q}"]`);if(r)r.classList.add("fl")}}
+function fs(ev,i,j,k){ev.preventDefault();FS={j,k,e:k};const mv=o=>{const el=document.elementFromPoint(o.clientX,o.clientY),tr=el&&el.closest("tr[data-j]");if(tr&&tr.dataset.j==j){FS.e=+tr.dataset.k;hl()}},
+up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);const b=P().L[i].b[j],s=b.r[FS.k].n;for(let q=Math.min(FS.k,FS.e);q<=Math.max(FS.k,FS.e);q++)setCell(j,q,-1,s);save();FS=null;hl()};
+addEventListener("pointermove",mv);addEventListener("pointerup",up);hl()}
+function fit(){document.querySelectorAll(".sc").forEach(s=>{const t=s.firstElementChild;t.style.zoom=1;const w=t.offsetWidth,c=s.clientWidth;if(w>c)t.style.zoom=Math.max(.55,c/w)})}
+addEventListener("resize",fit);
+function calc(){const l=P().L[V.t];l.b.forEach((b,j)=>{const cs=l.m.map(()=>[0,0]);let tt=0,rc=0;
+b.r.forEach((r,k)=>{let s=0,c=0;r.v.forEach((v,x)=>{if(v!=null){s+=v;c++;cs[x][0]+=v;cs[x][1]++}});tt+=s;if(c)rc++;T(`s${j}_${k}`,s||"");T(`c${j}_${k}`,c||"")});
+cs.forEach((a,x)=>{T(`ct${j}_${x}`,a[0]||"");T(`ca${j}_${x}`,a[1]?(a[0]/a[1]).toFixed(1):"")});
+const Rm=rmap(b),rs=[0,0,0,0];cs.forEach((a,x)=>rs[Rm.row[x]]+=a[0]);
+const qy=[0,1,2].map(r=>rs[r+1]+b.q[r]),qs=[tt-sum(qy),...qy],am=qs.map((v,r)=>v*Rm.p[r]);
+T(`gt${j}`,tt||"");T(`ga${j}`,rc?(tt/rc).toFixed(1):"");T(`bt${j}`,fm(tt));
+qs.forEach((v,r)=>{T(`qa${r}${j}`,fm(v));T(`a${r}${j}`,fm(am[r],2));if(r){T(`sm${r}${j}`,fm(rs[r]));const e=document.getElementById(`pr${r}${j}`),d=Rm.ds[r-1];if(e){if(d!=null){e.value=d;e.readOnly=true}else if(e.readOnly){e.readOnly=false;e.value=b.p[r]||""}}}});
+T(`qq${j}`,fm(tt));T(`aa${j}`,fm(sum(am),2));T(`ov${j}`,Rm.ov?"Only 3 extra rates are supported; any other rate counts as the first row.":"");
+b.mk.forEach((v,x)=>{const e=document.querySelector(`[data-g="${j},-1,${x}"]`);if(e)e.classList.toggle("on",v!=null)})})}
+function rmap(b){const ds=[];let ov=0;const row=b.mk.map(v=>{if(v==null)return 0;let i=ds.indexOf(v);if(i<0){if(ds.length>=3){ov=1;return 0}ds.push(v);i=ds.length-1}return i+1});return{row,ds,ov,p:[b.p[0],...[0,1,2].map(r=>ds[r]!=null?ds[r]:b.p[r+1])]}}
+function pl(s){const o=new Set;for(const m of s.matchAll(/(\d+)\s*-\s*(\d+)|(\d+)/g)){if(m[3])o.add(+m[3]);else for(let a=+m[1];a<=+m[2]&&a<=99;a++)o.add(a)}return[...o]}
+function rpg(){const q=V.rq||(V.rq={n:"",l:""});return`<div class="f" style="align-items:center;margin-bottom:8px"><input class="in" placeholder="Name, e.g. vijay" value="${esc(q.n)}" oninput="V.rq.n=this.value;rp()"><input class="in" style="width:200px" placeholder="Lines, e.g. 1,3 (blank = all)" value="${esc(q.l)}" oninput="V.rq.l=this.value;rp()"></div>
+<div class="f" style="align-items:center;margin-bottom:8px"><button class="b" onclick="exp('pdf')">Save PDF</button><button class="b" onclick="exp('jpg')">Save JPEG</button><button class="b" onclick="opOpen()">Save JPEG – each operator (line &amp; name wise)</button><button class="gh" onclick="window.print()">Print</button></div>
+<div id="opp" class="bk" hidden style="margin-bottom:8px"></div><p class="mu" id="rmsg">“Each operator” lets you tick the operators (all ticked by default) and saves one JPEG per operator per line, named like Line1_vijay_September2026_p1.jpg, for the lines typed above (blank = all lines). If your browser asks, allow multiple downloads — or use the ZIP button.</p><div id="rep" class="rep"></div>`}
+function blk(i,j,ix,inc){const l=P().L[i],b=l.b[j],a=rng(V.y,V.m,V.p)[0],Rm=rmap(b),cs=l.m.map(()=>0),rs=[0,0,0,0],nms=[...new Set(ix.map(k=>b.r[k].n.trim()).filter(Boolean))].join(" / ")||"—";let tt=0;
+ix.forEach(k=>b.r[k].v.forEach((v,x)=>{if(v!=null){cs[x]+=v;tt+=v;rs[Rm.row[x]]+=v}}));
+const qy=[0,1,2].map(r=>rs[r+1]+(inc?b.q[r]:0)),qs=[tt-sum(qy),...qy],am=qs.map((v,r)=>v*Rm.p[r]),A=sum(am);
+const h=`<h3 style="margin:14px 0 4px">Line ${i+1} · ${esc(nms)}</h3><table><thead>${b.mk.some(v=>v!=null)?`<tr><th colspan="2">Rate${b.mk.map(v=>`<th>${v==null?"":v}`).join("")}<th><th>`:""}<tr><th>Name<th>Date${l.m.map(x=>`<th>${x}`).join("")}<th>Total<th>Count</thead><tbody>${ix.map(k=>{const r=b.r[k];return`<tr><td style="text-align:left">${esc(r.n)}<td>${a+k}/${V.m}/${V.y}${r.v.map(v=>`<td class="${cls(v)}">${v==null?"":v}`).join("")}<th>${fm(sum(r.v))}<th>${r.v.filter(v=>v!=null).length}`}).join("")}</tbody><tfoot><tr><th colspan="2">Total${cs.map(v=>`<th>${v||""}`).join("")}<th>${fm(tt)}<th></tfoot></table>
+<table style="margin-top:6px"><thead><tr><th>Rate<th>Quantity<th>Amount</thead>${qs.map((v,r)=>r&&!v?"":`<tr><td>${Rm.p[r]||""}<td>${fm(v)}<td>${fm(am[r],2)}`).join("")}<tr><th>Total<th>${fm(tt)}<th>${fm(A,2)}</table>${inc?"":'<div class="mu">Added quantities not included (other names have data in this block).</div>'}`;
+return[h,nms,tt,A]}
+function rp(){const q=V.rq||(V.rq={n:"",l:""}),nm=q.n.trim().toLowerCase(),ls=pl(q.l);
+let h=`<h2 style="margin:0">Report${nm?" — "+esc(q.n.trim()):""}</h2><div class="mu">${MN[V.m-1]} ${V.y} · ${rng(V.y,V.m,V.p).join("–")} · ${ls.length?"Line "+ls.join(", "):"All lines"}</div>`,GQ=0,GA=0;const S=[];
+P().L.forEach((l,i)=>{if(ls.length&&!ls.includes(i+1))return;l.b.forEach((b,j)=>{const ix=b.r.map((_,k)=>k).filter(k=>!nm||b.r[k].n.toLowerCase().includes(nm));if(!ix.length)return;
+const inc=b.r.every(r=>!nm||!r.v.some(v=>v!=null)||r.n.toLowerCase().includes(nm)),o=blk(i,j,ix,inc);GQ+=o[2];GA+=o[3];S.push([i+1,o[1],o[2],o[3]]);h+=o[0]})});
+if(!S.length)h+='<p class="mu">No matching entries.</p>';else if(S.length>1)h+=`<h3 style="margin:16px 0 4px">Summary</h3><table><thead><tr><th>Line<th>Name<th>Quantity<th>Amount</thead>${S.map(r=>`<tr><td>${r[0]}<td>${esc(r[1])}<td>${fm(r[2])}<td>${fm(r[3],2)}`).join("")}<tr><th colspan="2">Grand total<th>${fm(GQ)}<th>${fm(GA,2)}</table>`;
+$("#rep").innerHTML=h;if(!$("#opp").hidden){V.opX=new Set(opJobs().map(jk));opDraw()}}
+const ok=n=>String(n).trim().replace(/[^\w\u0900-\u0DFF-]+/g,"_").replace(/^_+|_+$/g,"")||"x",
+saveBlob=(blob,fn)=>{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)},
+toBlob=(cv,t,q)=>new Promise(r=>cv.toBlob(r,t,q)),wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function shot(el){const w=el.scrollWidth;return html2canvas(el,{scale:2,backgroundColor:"#fff",width:w,windowWidth:w+40})}
+async function exp(kind){const el=$("#rep"),msg=m=>T("rmsg",m);
+if(!window.html2canvas||(kind=="pdf"&&!(window.jspdf&&window.jspdf.jsPDF)))return msg("Export tools failed to load — check the internet connection once, then try again.");
+try{msg("Preparing…");const cv=await shot(el),fn="report-"+ok(V.rq.n.trim()||"all")+"-"+MN[V.m-1]+V.y+"-"+V.p;
+if(kind=="jpg")saveBlob(await toBlob(cv,"image/jpeg",.92),fn+".jpg");
+else{const pd=new jspdf.jsPDF({orientation:"l",unit:"pt",format:"a4"}),W=pd.internal.pageSize.getWidth(),H=pd.internal.pageSize.getHeight(),h=cv.height*W/cv.width,im=cv.toDataURL("image/jpeg",.92);for(let y=0;y<h;y+=H){if(y)pd.addPage();pd.addImage(im,"JPEG",0,-y,W,h)}saveBlob(pd.output("blob"),fn+".pdf")}
+msg("Saved.")}catch(e){msg("Could not save: "+(e&&e.message||e))}}
+function opJobs(){const ls=pl((V.rq||{}).l||""),jobs=[];
+P().L.forEach((l,i)=>{if(ls.length&&!ls.includes(i+1))return;l.b.forEach((b,j)=>{const g=new Map();
+b.r.forEach((r,k)=>{if(!r.v.some(v=>v!=null))return;const n=r.n.trim()||b.n.trim(),key=n.toLowerCase();if(!g.has(key))g.set(key,{n,ix:[]});g.get(key).ix.push(k)});
+g.forEach(o=>jobs.push({i,j,n:o.n,ix:o.ix,inc:g.size==1}))})});return jobs}
+const jk=o=>o.i+"|"+o.j+"|"+o.n.toLowerCase();
+function opOpen(){const jobs=opJobs();if(!jobs.length){$("#opp").hidden=true;return T("rmsg","No production entered for the selected lines.")}V.opX=new Set(jobs.map(jk));opDraw()}
+function opDraw(){const jobs=opJobs(),box=$("#opp"),n=jobs.filter(o=>V.opX.has(jk(o))).length;box.hidden=false;
+box.innerHTML=`<div class="f" style="align-items:center;margin-bottom:8px"><b>Select operators</b><button class="gh" onclick="opAll(1)">Select all</button><button class="gh" onclick="opAll(0)">Clear</button><span class="mu">${n} of ${jobs.length} selected</span></div><div class="f" style="gap:6px 18px;margin-bottom:10px">${jobs.map((o,x)=>`<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" ${V.opX.has(jk(o))?"checked":""} onchange="opTog(${x},this.checked)">Line ${o.i+1} · ${esc(o.n)}</label>`).join("")}</div><div class="f"><button class="b" onclick="expOps()">Save selected JPEGs</button><button class="gh" onclick="expOps(1)">Save selected as ZIP</button><button class="gh" onclick="$('#opp').hidden=true">Close</button></div>`}
+function opTog(x,c){const k=jk(opJobs()[x]);c?V.opX.add(k):V.opX.delete(k);opDraw()}
+function opAll(f){V.opX=new Set(f?opJobs().map(jk):[]);opDraw()}
+async function expOps(zip){const msg=m=>T("rmsg",m),jobs=opJobs().filter(o=>!V.opX||V.opX.has(jk(o)));
+if(!window.html2canvas)return msg("Export tools failed to load — check the internet connection once, then try again.");
+if(zip&&!window.JSZip)return msg("ZIP tool failed to load — check the internet connection once, then try again.");
+if(!jobs.length)return msg("Tick at least one operator.");
+const box=document.createElement("div");box.className="rep";box.style.cssText="position:absolute;left:-20000px;top:0;width:max-content;max-width:none";document.body.appendChild(box);
+const used=new Set(),z=zip?new JSZip():null;let n=0;
+try{for(const o of jobs){msg("Saving "+(++n)+" of "+jobs.length+" — Line "+(o.i+1)+" "+o.n+"…");
+box.innerHTML=`<h2 style="margin:0">Report — ${esc(o.n)}</h2><div class="mu">${MN[V.m-1]} ${V.y} · ${rng(V.y,V.m,V.p).join("–")} · Line ${o.i+1}</div>`+blk(o.i,o.j,o.ix,o.inc)[0];
+let fn="Line"+(o.i+1)+"_"+ok(o.n)+"_"+MN[V.m-1]+V.y+"_"+V.p,f=fn,c=2;while(used.has(f))f=fn+"_"+c++;used.add(f);
+const cv=await shot(box),bl=await toBlob(cv,"image/jpeg",.92);
+if(z)z.file(f+".jpg",bl);else{saveBlob(bl,f+".jpg");await wait(450)}}
+if(z){saveBlob(await z.generateAsync({type:"blob"}),"Operators-"+MN[V.m-1]+V.y+"-"+V.p+".zip")}
+msg("Saved "+jobs.length+" JPEG"+(jobs.length>1?"s":"")+(zip?" in one ZIP.":". Check your Downloads folder."))}
+catch(e){msg("Could not save: "+(e&&e.message||e))}finally{box.remove()}}
+function et(){$("#et").innerHTML=`<div class="f" style="align-items:center;margin-bottom:10px"><label class="mu">100% production per machine (15 days)</label><input class="in" style="width:90px" value="${P().k||977}" oninput="P().k=num(this.value)||977;save();et2()"></div><div class="sc"><table id="et2"></table></div><p class="mu">Production 1 and 2 are the two people on each line. 100% basis = machines × value above × (days in this portion ÷ 15). Per machine ×2 follows the original sheet.</p>`;et2()}
+function et2(){const p=P(),k=p.k||977,[a,z]=rng(V.y,V.m,V.p),f=(z-a+1)/15,
+rows=p.L.map((l,i)=>{const n=l.m.length,x=qt(l.b[0]),y=qt(l.b[1]),e=x+y,h=n*k*f;return[`Line ${i+1}`,n,x,y,e,e/n,e/n*2,h,h?e/h*100:0]}),
+S=c=>sum(rows.map(r=>r[c])),A=c=>S(c)/rows.length,
+H=["Line","Machines","Production 1","Production 2","Total","Per machine avg","Per machine ×2","100% basis","Efficiency"],d=[0,0,0,0,0,1,1,0,1],
+c=(v,i)=>i==0?v:fm(v,d[i])+(i==8?"%":"");
+let ft="<th>All lines<th>";for(let i=2;i<9;i++)ft+="<th>"+c([2,3,4,7].includes(i)?S(i):A(i),i);
+$("#et2").innerHTML=`<thead><tr>${H.map(x=>`<th>${x}`).join("")}</thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td>${c(v,i)}`).join("")}`).join("")}</tbody><tfoot><tr>${ft}</tfoot>`}
+/* ================= BACKUP (same Google Client ID, Drive file names and backup folder as the old app) ================= */
+const $b=id=>document.getElementById(id);
+const meta=Object.assign({snap:0,file:0,drive:0,driveDaily:''},JSON.parse(localStorage.getItem('ppc_bkmeta')||'{}'));
+const saveMeta=()=>{try{localStorage.setItem('ppc_bkmeta',JSON.stringify(meta))}catch(e){}};
+const tstr=ms=>{if(!ms)return 'never';const d=new Date(ms),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'-'+p(d.getMonth()+1)+'-'+String(d.getFullYear()).slice(2)+' '+p(d.getHours())+':'+p(d.getMinutes())};
+const todayIso=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function buildBackup(){return {app:'ppc',v:2,kind:'register',savedAt:new Date().toISOString(),db:DB}}
+const backupEmpty=()=>!Object.keys(DB.y).length;
+const valid=d=>d&&d.app==='ppc'&&d.db&&d.db.y;
+const counts=d=>{if(!d.db)return (d.records||[]).length+' entries (old app format)';let y=0,p=0;Object.values(d.db.y).forEach(Y=>{y++;Object.values(Y).forEach(M=>{if(M.p1)p++;if(M.p2)p++})});return y+' year(s), '+p+' portion(s)'};
+/* --- IndexedDB (snapshots + file handle) --- */
+const idb={db:null,mem:{snaps:[],kv:{}},
+  open(){return new Promise((res,rej)=>{if(this.db)return res(this.db);if(!window.indexedDB)return rej();
+    const r=indexedDB.open('ppc_backup',1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore('snaps',{keyPath:'t'});r.result.createObjectStore('kv')};
+    r.onsuccess=()=>{this.db=r.result;res(this.db)};r.onerror=()=>rej(r.error)})},
+  async run(st,mode,fn){const db=await this.open();return new Promise((res,rej)=>{const tx=db.transaction(st,mode),rq=fn(tx.objectStore(st));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>rej(tx.error)})},
+  async snaps(){try{return (await this.run('snaps','readonly',s=>s.getAll())).sort((a,b)=>b.t-a.t)}catch(e){return [...this.mem.snaps].sort((a,b)=>b.t-a.t)}},
+  async put(o){try{await this.run('snaps','readwrite',s=>s.put(o))}catch(e){this.mem.snaps=this.mem.snaps.filter(x=>x.t!==o.t);this.mem.snaps.push(o)}},
+  async del(t){try{await this.run('snaps','readwrite',s=>s.delete(t))}catch(e){this.mem.snaps=this.mem.snaps.filter(x=>x.t!==t)}},
+  async kget(k){try{return await this.run('kv','readonly',s=>s.get(k))}catch(e){return this.mem.kv[k]}},
+  async kset(k,v){try{await this.run('kv','readwrite',s=>s.put(v,k))}catch(e){this.mem.kv[k]=v}}};
+
+/* --- browser snapshots (automatic) --- */
+const SNAP_KEEP=30,SNAP_GAP=5*60*1000;
+async function addSnapshot(label,force){
+  if(backupEmpty())return;
+  const all=await idb.snaps(),now=Date.now(),last=all[0];
+  const d=buildBackup();
+  if(!force&&last&&last.label==='auto'&&label==='auto'&&now-last.t<SNAP_GAP){ // rolling: update the latest auto snapshot
+    await idb.del(last.t);
+  }
+  await idb.put({t:now,label,data:d});
+  const rest=(await idb.snaps()).slice(SNAP_KEEP);for(const s of rest)await idb.del(s.t);
+  meta.snap=now;saveMeta();
+}
+
+/* --- local file backup (File System Access API: desktop Chrome / Edge) --- */
+const FSA=typeof window.showDirectoryPicker==='function';
+let fileHandle=null;
+async function loadHandle(){if(FSA){try{fileHandle=await idb.kget('dh')||null}catch(e){}
+  if(fileHandle){try{const p=await fileHandle.queryPermission({mode:'readwrite'});fstat(p==='granted'?'Backup folder “'+fileHandle.name+'” is active ✓':'Tap anywhere once — your browser will ask to allow the backup folder again.')}catch(e){}}}}
+async function writeFileBackup(){
+  if(!fileHandle)return false;
+  try{
+    if(await fileHandle.queryPermission({mode:'readwrite'})!=='granted'){fstat('Waiting for permission — tap anywhere on the page once.');return false}
+    const txt=JSON.stringify(buildBackup(),null,1),day=new Date().toISOString().slice(0,10);
+    for(const name of ['production-backup.json','production-backup_'+day+'.json']){ // latest copy + one copy per day
+      const fh=await fileHandle.getFileHandle(name,{create:true}),w=await fh.createWritable();await w.write(txt);await w.close();
+    }
+    meta.file=Date.now();saveMeta();fstat('Backup folder “'+fileHandle.name+'” updated ✓ '+tstr(meta.file));return true;
+  }catch(e){fstat('File backup failed: '+(e.message||e));return false}
+}
+const fstat=s=>{const el=$b('bk_fstat');if(el)el.textContent=s};
+
+/* --- Google Drive --- */
+const gd={cfg:Object.assign({id:'',on:false},JSON.parse(localStorage.getItem('ppc_gd')||'{}')),token:null,exp:0,client:null,busy:false};
+const GID='50198763997-ula4ocub05dourtnqna9p8ooi4ai7vgp.apps.googleusercontent.com';gd.cfg.id=GID; // always this Client ID
+const saveGd=()=>{try{localStorage.setItem('ppc_gd',JSON.stringify(gd.cfg))}catch(e){}};
+const gstat=s=>{const el=$b('bk_gstat');if(el)el.textContent=s};
+function loadGis(){return new Promise((res,rej)=>{
+  if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
+  s.onload=()=>res();s.onerror=()=>rej(new Error('Could not load Google sign-in (check internet).'));document.head.appendChild(s)})}
+async function gdToken(interactive){
+  if(gd.token&&Date.now()<gd.exp-60000)return gd.token;
+  if(!gd.cfg.id)throw new Error('Enter your Google Client ID first.');
+  await loadGis();
+  return new Promise((res,rej)=>{
+    gd.client=google.accounts.oauth2.initTokenClient({
+      client_id:gd.cfg.id,scope:'https://www.googleapis.com/auth/drive.appdata',
+      callback:r=>{if(r.error)return rej(new Error(r.error_description||r.error));gd.token=r.access_token;gd.exp=Date.now()+(r.expires_in||3600)*1000;res(gd.token)},
+      error_callback:e=>rej(new Error(e.type==='popup_failed_to_open'?'Popup blocked — tap Connect.':(e.message||e.type||'Sign-in cancelled')))});
+    gd.client.requestAccessToken({prompt:interactive?'consent':''});
+  });
+}
+async function gdFetch(url,opt={}){
+  const tok=await gdToken(false);
+  const r=await fetch(url,Object.assign({},opt,{headers:Object.assign({Authorization:'Bearer '+tok},opt.headers||{})}));
+  if(r.status===401){gd.token=null;throw new Error('Google session expired — tap anywhere to reconnect.')}
+  if(!r.ok)throw new Error('Google Drive error '+r.status);
+  return r;
+}
+async function gdFind(name){
+  const q=encodeURIComponent("name='"+name+"'");
+  const r=await gdFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q='+q+'&fields=files(id,name,modifiedTime)');
+  return (await r.json()).files[0]||null;
+}
+async function gdPut(name,obj){
+  const body=JSON.stringify(obj),f=await gdFind(name);
+  if(f){await gdFetch('https://www.googleapis.com/upload/drive/v3/files/'+f.id+'?uploadType=media',{method:'PATCH',headers:{'Content-Type':'application/json'},body});return}
+  const b='ppcbnd',meta_=JSON.stringify({name,parents:['appDataFolder'],mimeType:'application/json'});
+  await gdFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},
+    body:'--'+b+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+meta_+'\r\n--'+b+'\r\nContent-Type: application/json\r\n\r\n'+body+'\r\n--'+b+'--'});
+}
+async function gdBackup(){
+  if(!gd.cfg.on||backupEmpty())return false;
+  if(gd.busy)return false;gd.busy=true;
+  try{
+    const d=buildBackup();
+    await gdPut('production-backup.json',d);
+    const day=todayIso();
+    if(meta.driveDaily!==day){ // one dated copy per day, keep the last 14
+      await gdPut('production-backup-'+day+'.json',d);meta.driveDaily=day;
+      const r=await gdFetch("https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q="+encodeURIComponent("name contains 'production-backup-'")+"&fields=files(id,name)&pageSize=100");
+      const old=(await r.json()).files.sort((a,b)=>b.name.localeCompare(a.name)).slice(14);
+      for(const f of old)await gdFetch('https://www.googleapis.com/drive/v3/files/'+f.id,{method:'DELETE'});
+    }
+    meta.drive=Date.now();saveMeta();gstat('Last Drive backup: '+tstr(meta.drive));return true;
+  }catch(e){gstat(e.message);return false}
+  finally{gd.busy=false}
+}
+async function gdRestore(){
+  try{
+    gstat('Reading backup from Google Drive…');
+    const f=await gdFind('production-backup.json');
+    if(!f){gstat('No backup found in this Google account yet.');return}
+    const d=await (await gdFetch('https://www.googleapis.com/drive/v3/files/'+f.id+'?alt=media')).json();
+    if(!valid(d)){gstat('The Drive file is not a valid backup.');return}
+    if(!confirm('Replace ALL data on this device with the Drive backup from '+tstr(Date.parse(d.savedAt))+' ('+counts(d)+')?\nA safety snapshot of the current data is taken first.'))return gstat('Restore cancelled.');
+    await applyBackup(d,'replace');gstat('Restored from Google Drive ✓');
+  }catch(e){gstat(e.message)}
+}
+
+
+/* --- run all continuous backups --- */
+var bkTimer=null;
+function scheduleBackup(){clearTimeout(bkTimer);bkTimer=setTimeout(runBackups,3000)}
+async function runBackups(){
+  clearTimeout(bkTimer);
+  if(backupEmpty())return;
+  await addSnapshot('auto');
+  writeFileBackup();gdBackup();
+  if(V.bk)renderBackup();
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')runBackups()});
+// Google tokens last 1 hour and need a tap to renew: do it silently on the next tap/click
+document.addEventListener('pointerdown',()=>{if(gd.cfg.on&&gd.cfg.id&&(!gd.token||Date.now()>gd.exp-60000)&&!gd.renewing){gd.renewing=true;gdToken(false).then(()=>{gstat('Google Drive connected ✓');scheduleBackup()}).catch(()=>{}).finally(()=>{gd.renewing=false})}},{passive:true});
+
+/* --- restore / import --- */
+async function applyBackup(d,mode){
+  await addSnapshot('before restore',true);
+  const nd=JSON.parse(JSON.stringify(d.db));norm(nd);
+  if(mode==='replace')DB=nd;
+  else Object.entries(nd.y).forEach(([Y,Ms])=>{const A=DB.y[Y]=DB.y[Y]||{};Object.entries(Ms).forEach(([M,ps])=>{const B=A[M]=A[M]||{};['p1','p2'].forEach(q=>{if(ps[q]&&!B[q])B[q]=ps[q]})})});
+  save();R();
+}
+/* --- export / import files --- */
+function downloadText(name,text){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+const bkName=()=>'production-backup_'+todayIso()+'.json';
+
+function pgBk(){return`<h1>Backup</h1>
+<div class="bk" style="margin-bottom:14px"><h2 style="margin-top:0">Backup status</h2><div id="bk_last" class="mu"></div><div class="mu" style="margin-top:6px">Backups include every year, month and portion. They are made automatically a few seconds after every change.</div></div>
+<div class="bk" style="margin-bottom:14px"><h2 style="margin-top:0">Export / Import backup file</h2>
+<div class="f" style="align-items:center"><button class="b" id="bk_export">⬇ Export backup</button><span style="flex:1"></span><select id="bk_mode" class="in"><option value="merge">Import: add missing portions only</option><option value="replace">Import: replace everything</option></select><button class="gh" id="bk_import">⬆ Import backup</button><input type="file" id="bk_file" accept=".json,application/json" hidden></div>
+<div class="mu" id="bk_estat" style="margin-top:8px"></div>
+<div class="mu">Add-missing keeps what is on this device and brings in portions that are not here yet. Replace first takes a safety snapshot, then swaps all data.</div></div>
+<div class="bk" style="margin-bottom:14px"><h2 style="margin-top:0">Local backup (automatic)</h2>
+<div class="f" style="align-items:center;margin-bottom:10px"><button class="gh" id="bk_snapnow">📸 Take snapshot now</button><span class="mu">Snapshots are kept inside this browser (last 30) and are made automatically.</span></div>
+<div class="sc"><div id="bk_snaps"></div></div>
+<hr style="border:0;border-top:1px solid var(--bd);margin:16px 0">
+<h2 style="font-size:14px;margin:0 0 8px">Continuous backup to a folder on this computer</h2>
+<div id="bk_fctl"><div class="f" style="align-items:center"><button class="gh" id="bk_pick">Choose backup folder…</button><button class="gh" id="bk_allow">Allow folder access</button><span id="bk_fname" class="mu"></span></div>
+<div class="mu" id="bk_fstat" style="margin-top:6px"></div>
+<div class="mu">Choose a folder once (for example one inside Google Drive / OneDrive). The app remembers it and writes <b>production-backup.json</b> (latest) plus one dated copy per day after every change. When you reopen the app, tap anywhere once and allow — choose <b>“Allow on every visit”</b> in the browser prompt and it will never ask again. Works in Chrome / Edge on a computer.</div></div>
+<div id="bk_fbox" class="mu" hidden>Automatic backup to a file needs Chrome or Edge on a computer. On this browser use the snapshots above, Google Drive and Export.</div></div>
+<div class="bk"><h2 style="margin-top:0">Google Drive backup (continuous)</h2>
+<div class="f" style="align-items:flex-end"><div style="flex:3 1 300px"><div class="mu">Google OAuth Client ID</div><input type="text" id="bk_gid" class="in" style="width:100%;box-sizing:border-box" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off"></div><button class="gh" id="bk_gsave">Save ID</button><button class="b" id="bk_gconnect">Connect Google Drive</button></div>
+<div class="f" style="align-items:center;margin-top:10px"><label style="display:flex;gap:6px;align-items:center;font-size:14px"><input type="checkbox" id="bk_gauto"> Back up automatically after every change</label><button class="gh" id="bk_gnow">Back up now</button><button class="gh" id="bk_grestore">Restore from Drive</button></div>
+<div class="mu" id="bk_origin" style="margin-top:8px"></div><div class="mu" id="bk_gstat" style="margin-top:8px"></div>
+<div class="mu">Backups go to a hidden app folder in your Google Drive (not shown in the Drive file list). One latest copy plus one copy per day for the last 14 days. Google login lasts 1 hour; tap anywhere on the page once to renew it silently.</div></div>`}
+function bindBk(){
+$b('bk_export').addEventListener('click',()=>{downloadText(bkName(),JSON.stringify(buildBackup(),null,1));$b('bk_estat').textContent='Downloaded '+bkName()+' ('+counts(buildBackup())+')'});
+$b('bk_import').addEventListener('click',()=>$b('bk_file').click());
+$b('bk_file').addEventListener('change',async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;
+  try{
+    const d=JSON.parse(await f.text());
+    if(!valid(d))throw new Error('This is not a backup file from this app.');
+    const mode=$b('bk_mode').value;
+    if(mode==='replace'&&!confirm('Replace ALL data on this device with this file ('+counts(d)+')?\nA safety snapshot of the current data is taken first.'))return;
+    await applyBackup(d,mode);
+    $b('bk_estat').textContent=(mode==='replace'?'Restored ':'Merged ')+counts(d)+' from '+f.name;
+  }catch(e){$b('bk_estat').textContent='Could not import: '+e.message}
+});
+
+$b('bk_snapnow').addEventListener('click',async()=>{await addSnapshot('manual',true);renderBackup()});
+$b('bk_pick').addEventListener('click',async()=>{
+  try{
+    fileHandle=await showDirectoryPicker({id:'ppc-backup',mode:'readwrite'});
+    await idb.kset('dh',fileHandle);
+    if(await fileHandle.requestPermission({mode:'readwrite'})!=='granted'){fstat('Permission denied.');return}
+    await writeFileBackup();renderBackup();
+  }catch(e){if(e.name!=='AbortError')fstat('Could not set file: '+e.message)}
+});
+$b('bk_allow').addEventListener('click',async()=>{
+  if(!fileHandle){fstat('Choose a backup folder first.');return}
+  try{if(await fileHandle.requestPermission({mode:'readwrite'})==='granted'){await writeFileBackup()}}catch(e){fstat(e.message)}
+});
+$b('bk_gsave').addEventListener('click',()=>{gd.cfg.id=GID;saveGd();gstat('Client ID saved.')});
+$b('bk_gconnect').addEventListener('click',async()=>{
+  gd.cfg.id=GID;saveGd();
+  try{gstat('Opening Google sign-in…');await gdToken(true);gd.cfg.on=true;saveGd();$b('bk_gauto').checked=true;
+    const f=await gdFind('production-backup.json');
+    if(f&&backupEmpty()){gstat('Connected ✓ A backup exists in Drive and this device is empty — use “Restore from Drive”.');return}
+    gstat('Connected ✓ Backing up…');await gdBackup()}
+  catch(e){gstat(e.message)}
+});
+$b('bk_gauto').addEventListener('change',()=>{gd.cfg.on=$b('bk_gauto').checked;saveGd();gstat(gd.cfg.on?'Automatic Drive backup on.':'Automatic Drive backup off.')});
+$b('bk_gnow').addEventListener('click',async()=>{if(backupEmpty()){gstat('Nothing to back up yet.');return}if(!gd.cfg.on){gd.cfg.on=true;saveGd();$b('bk_gauto').checked=true}try{await gdToken(true)}catch(e){return gstat(e.message)}gstat((await gdBackup())?'Last Drive backup: '+tstr(meta.drive):$b('bk_gstat').textContent)});
+$b('bk_grestore').addEventListener('click',async()=>{try{await gdToken(true)}catch(e){return gstat(e.message)}gdRestore()});
+
+}
+/* --- backup page --- */
+async function renderBackup(){
+  $b('bk_last').textContent='Browser snapshot: '+tstr(meta.snap)+'  ·  File: '+(FSA?tstr(meta.file):'n/a')+'  ·  Google Drive: '+(gd.cfg.on?tstr(meta.drive):'off');
+  const snaps=await idb.snaps();
+  $b('bk_snaps').innerHTML=snaps.length?'<table><thead><tr><th>Time</th><th>Type</th><th>Contents</th><th></th></tr></thead><tbody>'+snaps.map(s=>'<tr><td>'+tstr(s.t)+'</td><td style="text-align:left">'+esc(s.label)+'</td><td style="text-align:left">'+counts(s.data)+'</td><td style="text-align:right"><button class="gh" data-r="'+s.t+'">Restore</button> <button class="gh" data-d="'+s.t+'">Download</button> <button class="gh" data-x="'+s.t+'">Delete</button></td></tr>').join('')+'</tbody></table>':'<div style="padding:12px;color:var(--mu)">No snapshots yet — they are created automatically when you save.</div>';
+  $b('bk_snaps').querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{
+    const s=snaps.find(x=>x.t==b.dataset.r);
+    if(!valid(s.data)){alert('This snapshot was made by the old app and cannot be restored here.');return}
+    if(confirm('Replace ALL data on this device with the snapshot from '+tstr(s.t)+' ('+counts(s.data)+')?\nA safety snapshot of the current data is taken first.')){await applyBackup(s.data,'replace')}});
+  $b('bk_snaps').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const s=snaps.find(x=>x.t==b.dataset.d);downloadText('production-backup_'+tstr(s.t).replace(/[ :]/g,'-')+'.json',JSON.stringify(s.data,null,1))});
+  $b('bk_snaps').querySelectorAll('[data-x]').forEach(b=>b.onclick=async()=>{if(!confirm('Delete this snapshot?'))return;await idb.del(+b.dataset.x);renderBackup()});
+  // file backup
+  $b('bk_fctl').hidden=!FSA;$b('bk_fbox').hidden=FSA;
+  if(FSA)$b('bk_fname').textContent=fileHandle?('Backup folder: '+fileHandle.name):'No folder chosen yet.';
+  // drive
+  $b('bk_gid').value=GID;
+  const og=location.origin;
+  $b('bk_origin').innerHTML=/^https?:/.test(location.protocol)?'Add exactly this under <b>Authorized JavaScript origins</b> in Google Cloud: <b style="user-select:all">'+esc(og)+'</b>':'⚠ This page is opened from a file, so Google sign-in cannot work. Open the app from your GitHub link (https://….github.io/…).';
+  $b('bk_gauto').checked=!!gd.cfg.on;
+  if(!$b('bk_gstat').textContent)gstat(gd.cfg.on?(gd.token?'Google Drive connected ✓':'Tap anywhere on the page to reconnect Google Drive.'):'Not connected.');
+}
+loadHandle().then(()=>{if(V.bk)renderBackup()});
+// after reopening the app, the first tap or key re-activates the remembered folder (browser shows its allow prompt only if it is no longer remembered)
+let regrant=false;
+const tryRegrant=async()=>{
+  if(regrant||!fileHandle)return;regrant=true;
+  try{const q=await fileHandle.queryPermission({mode:'readwrite'});
+    if(q==='granted'){await writeFileBackup();return}
+    if(await fileHandle.requestPermission({mode:'readwrite'})==='granted')await writeFileBackup();else regrant=false;
+  }catch(e){regrant=false}
+};
+['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,tryRegrant,{passive:true}));
+setTimeout(()=>{if(!backupEmpty()&&Date.now()-meta.snap>60*60*1000)runBackups()},2500);
+
+
+
+setTimeout(()=>{if(!backupEmpty()&&Date.now()-meta.snap>60*60*1000)runBackups()},2500);
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))setTimeout(()=>{fetch('index.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const BUILD="(b\d+)"/);if(m&&m[1]!==BUILD&&!sessionStorage.getItem('upd'+m[1])){sessionStorage.setItem('upd'+m[1],1);Promise.resolve(window.caches&&caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k))))).then(()=>navigator.serviceWorker&&navigator.serviceWorker.getRegistrations()).then(rs=>rs&&Promise.all(rs.map(x=>x.unregister()))).then(()=>location.reload())}}).catch(()=>{})},4000);
+{const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(rl||!had)return;rl=true;location.reload()});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{})}
+try{const sv=JSON.parse(localStorage.getItem("prodreg-view")||"null");
+if(sv&&sv.bk)V={bk:1};
+else if(sv&&sv.y&&DB.y[sv.y]){V={y:sv.y};const M=DB.y[sv.y];
+if(sv.m&&M[sv.m]){V.m=sv.m;if(sv.p&&M[sv.m][sv.p]){V.p=sv.p;const n=M[sv.m][sv.p].L.length;V.t=(sv.t==="e"||sv.t==="r"||(Number.isInteger(sv.t)&&sv.t>=0&&sv.t<n))?sv.t:0;if(sv.rq)V.rq=sv.rq}}}}catch(e){V={}}
+R();
+</script></body></html>
